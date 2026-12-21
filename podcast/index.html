@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Safety">
+<meta name="theme-color" content="#0f1115">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Technical AI Safety: audio course</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #181b22; --panel-2: #20242d; --line: #2a2f3a;
+    --text: #f2f3f5; --dim: #9aa1ad; --accent: #6ee7a8; --accent-ink: #08130d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; overscroll-behavior: none; }
+  header { padding: calc(env(safe-area-inset-top) + 18px) 20px 10px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--dim); font-size: 14px; }
+  main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 12px 16px; }
+  .ep { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; margin: 0;
+    border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; }
+  .ep:active { background: var(--panel); }
+  .ep[aria-current="true"] { background: var(--panel); }
+  .ep .num { flex: 0 0 34px; height: 34px; border-radius: 8px; background: var(--panel-2); color: var(--dim);
+    display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+  .ep[aria-current="true"] .num { background: var(--accent); color: var(--accent-ink); }
+  .ep .meta { flex: 1; min-width: 0; }
+  .ep .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ep[aria-current="true"] .title { color: var(--accent); }
+  .ep .sub { color: var(--dim); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ep .bar { height: 3px; border-radius: 2px; background: var(--line); margin-top: 7px; overflow: hidden; }
+  .ep .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .ep .state { flex: 0 0 auto; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--dim); padding: 24px 12px; }
+
+  footer { background: var(--panel); border-top: 1px solid var(--line);
+    padding: 14px 20px calc(env(safe-area-inset-bottom) + 14px); }
+  #now { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status { color: var(--dim); font-size: 13px; min-height: 18px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 6px 0 0;
+    background: none; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px;
+    border-radius: 50%; background: var(--text); }
+  .times { display: flex; justify-content: space-between; color: var(--dim); font-size: 12px;
+    font-variant-numeric: tabular-nums; }
+  .controls { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .controls button { border: 0; background: none; color: var(--text); font: inherit; padding: 0;
+    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+  .controls button:active { background: var(--panel-2); }
+  .controls svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .controls .skip { position: relative; }
+  .controls .skip span { position: absolute; font-size: 10px; font-weight: 700; top: 23px; }
+  #play { width: 68px; height: 68px; background: var(--text); color: var(--bg); }
+  #play:active { background: #d9dbe0; }
+  #play svg { fill: currentColor; stroke: none; width: 28px; height: 28px; }
+  #speed { font-size: 14px; font-weight: 600; color: var(--dim); }
+  .small svg { width: 24px; height: 24px; }
+
+  .noterow { display: flex; gap: 10px; margin-top: 10px; }
+  .pill { flex: 1; height: 44px; border: 0; border-radius: 22px; background: var(--panel-2); color: var(--text);
+    font: inherit; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .pill:active { background: var(--line); }
+  .pill:disabled { opacity: 0.4; }
+  .pill .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rec); }
+  :root { --rec: #ff5d5d; }
+
+  .sheet { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; z-index: 10; }
+  .sheet header { display: flex; align-items: center; justify-content: space-between; }
+  .sheet header button, .linkbtn { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600;
+    padding: 8px 0; }
+  .sheet .body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 20px 20px; }
+  .sheet .foot { padding: 12px 20px calc(env(safe-area-inset-bottom) + 14px); border-top: 1px solid var(--line);
+    background: var(--panel); }
+  .note { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .note .where { font-weight: 600; }
+  .note .when { color: var(--dim); font-size: 13px; }
+  .note .ctx { color: var(--dim); font-size: 14px; margin: 8px 0 0; display: -webkit-box; -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical; overflow: hidden; }
+  .note .acts { display: flex; gap: 18px; margin-top: 6px; }
+  .note .acts .del { color: var(--rec); margin-left: auto; }
+
+  #recorder { align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #recorder .big { width: 96px; height: 96px; border-radius: 50%; background: var(--rec); margin: 0 auto 20px;
+    animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(0.86); opacity: 0.7; } }
+  @media (prefers-reduced-motion: reduce) { #recorder .big { animation: none; } }
+  #rec-time { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #rec-where { color: var(--dim); margin: 6px 0 28px; }
+  #recorder .pill { flex: none; width: 100%; max-width: 320px; height: 54px; margin: 6px auto; }
+  #rec-save { background: var(--accent); color: var(--accent-ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Technical AI Safety</h1>
+  <p>Audio course, units 1 to 5</p>
+</header>
+
+<main id="list" aria-label="Chapters"></main>
+
+<footer>
+  <div id="now">Choose a chapter</div>
+  <div id="status"></div>
+  <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position">
+  <div class="times"><span id="cur">0:00</span><span id="rem">0:00</span></div>
+  <div class="controls">
+    <button id="speed" aria-label="Playback speed">1x</button>
+    <button id="back" class="skip" aria-label="Back 15 seconds">
+      <svg viewBox="0 0 32 32"><path d="M16 6a11 11 0 1 1-10.4 7.4"/><path d="M16 2l-5 4 5 4"/></svg><span>15</span>
+    </button>
+    <button id="play" aria-label="Play">
+      <svg id="ico-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+      <svg id="ico-pause" viewBox="0 0 24 24" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button id="fwd" class="skip" aria-label="Forward 15 seconds">
+      <svg viewBox="0 0 32 32"><path d="M16 6a11 11 0 1 0 10.4 7.4"/><path d="M16 2l5 4-5 4"/></svg><span>15</span>
+    </button>
+    <button id="next" class="small" aria-label="Next chapter">
+      <svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7z"/><path d="M18 5v14"/></svg>
+    </button>
+  </div>
+  <div class="noterow">
+    <button id="note" class="pill" disabled><span class="dot"></span>Voice note</button>
+    <button id="notes" class="pill">Notes<span id="note-count"></span></button>
+  </div>
+</footer>
+
+<section id="recorder" class="sheet" hidden aria-label="Recording a voice note">
+  <div>
+    <div class="big"></div>
+    <div id="rec-time">0:00</div>
+    <div id="rec-where"></div>
+    <button id="rec-save" class="pill">Save note</button>
+    <button id="rec-cancel" class="pill">Discard</button>
+  </div>
+</section>
+
+<section id="notes-sheet" class="sheet" hidden aria-label="Notes">
+  <header>
+    <h1>Notes</h1>
+    <button id="notes-close">Done</button>
+  </header>
+  <div id="notes-body" class="body"></div>
+  <div class="foot">
+    <button id="notes-export" class="pill" style="width:100%">Export notes for Claude</button>
+  </div>
+</section>
+
+<audio id="audio" preload="metadata" playsinline></audio>
+<audio id="note-audio" playsinline></audio>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const audio = $('audio'), list = $('list'), seek = $('seek');
+  const KEY = 'tais-player-v1';
+  const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+  const SKIP = 15;
+
+  // state: { last: id, speed: n, pos: { id: seconds }, dur: { id: seconds }, done: { id: true } }
+  let state = { last: null, speed: 1, pos: {}, dur: {}, done: {} };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  let episodes = [], current = null, wantPlaying = false, seeking = false, retryTimer = null, retries = 0;
+
+  const fmt = s => {
+    if (!isFinite(s) || s < 0) s = 0;
+    s = Math.floor(s);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+  };
+  const setStatus = t => { $('status').textContent = t || ''; };
+
+  function renderList() {
+    list.innerHTML = '';
+    if (!episodes.length) {
+      list.innerHTML = '<p class="empty">No chapters yet. Add audio files and list them in episodes.json.</p>';
+      return;
+    }
+    episodes.forEach((ep, i) => {
+      const b = document.createElement('button');
+      b.className = 'ep'; b.dataset.id = ep.id;
+      b.innerHTML = `<span class="num">${ep.label ?? i + 1}</span>
+        <span class="meta"><div class="title"></div><div class="sub"></div><div class="bar"><i></i></div></span>
+        <span class="state"></span>`;
+      b.querySelector('.title').textContent = ep.title;
+      b.querySelector('.sub').textContent = ep.subtitle || '';
+      b.addEventListener('click', () => {
+        if (current && current.id === ep.id) { toggle(); } else { select(ep.id, true); }
+      });
+      list.appendChild(b);
+    });
+    refreshList();
+  }
+
+  function refreshList() {
+    for (const b of list.querySelectorAll('.ep')) {
+      const id = b.dataset.id, d = state.dur[id], p = state.pos[id] || 0;
+      b.setAttribute('aria-current', current && current.id === id ? 'true' : 'false');
+      const pct = state.done[id] ? 100 : (d ? Math.min(100, (p / d) * 100) : 0);
+      b.querySelector('.bar i').style.width = pct + '%';
+      b.querySelector('.state').textContent =
+        state.done[id] ? 'Played' : (d ? (p > 5 ? fmt(d - p) + ' left' : fmt(d)) : '');
+    }
+  }
+
+  function select(id, play) {
+    const ep = episodes.find(e => e.id === id);
+    if (!ep) return;
+    if (current) remember();
+    current = ep; state.last = id; save();
+    retries = 0; clearTimeout(retryTimer);
+    wantPlaying = !!play;
+    $('now').textContent = ep.title;
+    setStatus(play ? 'Loading…' : '');
+    audio.src = ep.file;
+    audio.load();
+    // If this chapter was finished before, start it again from the top.
+    if (state.done[id]) { state.pos[id] = 0; delete state.done[id]; save(); }
+    setMeta();
+    refreshList();
+    if (play) audio.play().catch(() => { wantPlaying = false; setStatus('Tap play to start'); updateButton(); });
+    updateButton();
+  }
+
+  function remember() {
+    if (!current || !isFinite(audio.currentTime)) return;
+    // Do not overwrite a saved position with 0 while a source is still loading.
+    if (audio.readyState < 1) return;
+    state.pos[current.id] = audio.currentTime;
+    if (isFinite(audio.duration) && audio.duration > 0) state.dur[current.id] = audio.duration;
+    save();
+  }
+
+  function toggle() {
+    if (!current) { if (episodes[0]) select(state.last || episodes[0].id, true); return; }
+    if (audio.paused) {
+      wantPlaying = true;
+      audio.play().catch(() => { wantPlaying = false; updateButton(); });
+    } else {
+      wantPlaying = false;
+      audio.pause();
+    }
+    updateButton();
+  }
+
+  function skip(delta) {
+    if (!current || !isFinite(audio.duration)) return;
+    audio.currentTime = Math.max(0, Math.min(audio.duration - 0.25, audio.currentTime + delta));
+    paint(); remember();
+  }
+
+  function next(auto) {
+    if (!current) return;
+    const i = episodes.findIndex(e => e.id === current.id);
+    const n = episodes[i + 1];
+    if (n) select(n.id, auto ? true : wantPlaying || !audio.paused);
+    else { wantPlaying = false; updateButton(); }
+  }
+  function prev() {
+    if (!current) return;
+    if (audio.currentTime > 5) { audio.currentTime = 0; return; }
+    const i = episodes.findIndex(e => e.id === current.id);
+    if (episodes[i - 1]) select(episodes[i - 1].id, wantPlaying || !audio.paused);
+  }
+
+  function updateButton() {
+    const playing = !audio.paused && !audio.ended;
+    // SVG elements have no `hidden` property, so set the attribute itself.
+    $('ico-play').toggleAttribute('hidden', playing || wantPlaying);
+    $('ico-pause').toggleAttribute('hidden', !(playing || wantPlaying));
+    $('play').setAttribute('aria-label', playing || wantPlaying ? 'Pause' : 'Play');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+  }
+
+  function paint() {
+    const d = audio.duration, t = audio.currentTime;
+    if (isFinite(d) && d > 0) {
+      if (!seeking) { seek.value = Math.round((t / d) * 1000); }
+      seek.style.setProperty('--fill', (seek.value / 10) + '%');
+      $('cur').textContent = fmt(seeking ? (seek.value / 1000) * d : t);
+      $('rem').textContent = '-' + fmt(d - (seeking ? (seek.value / 1000) * d : t));
+    } else {
+      seek.value = 0; seek.style.setProperty('--fill', '0%');
+      $('cur').textContent = '0:00'; $('rem').textContent = '0:00';
+    }
+  }
+
+  // Lock screen and Control Centre controls.
+  function setMeta() {
+    if (!('mediaSession' in navigator) || !current) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: current.title, artist: current.subtitle || 'Technical AI Safety', album: 'Technical AI Safety',
+      artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+    });
+  }
+  function setPositionState() {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    if (!isFinite(audio.duration) || audio.duration <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: audio.duration, playbackRate: audio.playbackRate,
+        position: Math.min(audio.currentTime, audio.duration)
+      });
+    } catch (e) {}
+  }
+  if ('mediaSession' in navigator) {
+    const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
+    on('play', () => { if (audio.paused) toggle(); });
+    on('pause', () => { if (!audio.paused) toggle(); });
+    on('seekbackward', e => skip(-(e.seekOffset || SKIP)));
+    on('seekforward', e => skip(e.seekOffset || SKIP));
+    on('seekto', e => { if (isFinite(e.seekTime)) { audio.currentTime = e.seekTime; paint(); remember(); } });
+    // previoustrack/nexttrack are left unset on purpose: on iPhone the lock screen shows either the
+    // skip-15 buttons or the track buttons, not both.
+  }
+
+  // Recovery: if the stream drops, reload the source and carry on from the saved position.
+  function recover(reason) {
+    if (!current) return;
+    clearTimeout(retryTimer);
+    if (retries >= 8) { setStatus('Playback stopped. Tap play to try again.'); wantPlaying = false; updateButton(); return; }
+    const wait = Math.min(15000, 1000 * Math.pow(1.7, retries++));
+    setStatus(navigator.onLine === false ? 'Offline. Waiting for connection…' : 'Reconnecting…');
+    retryTimer = setTimeout(() => {
+      const keep = wantPlaying;
+      audio.src = current.file; audio.load();
+      if (keep) audio.play().catch(() => {});
+    }, wait);
+  }
+
+  audio.addEventListener('loadedmetadata', () => {
+    const p = state.pos[current.id] || 0;
+    if (p > 1 && p < audio.duration - 2) { try { audio.currentTime = p; } catch (e) {} }
+    audio.playbackRate = state.speed;
+    state.dur[current.id] = audio.duration; save();
+    paint(); refreshList(); setPositionState();
+  });
+  audio.addEventListener('playing', () => { retries = 0; clearTimeout(retryTimer); setStatus(''); updateButton(); setPositionState(); });
+  audio.addEventListener('pause', () => { remember(); updateButton(); refreshList(); });
+  audio.addEventListener('waiting', () => { if (wantPlaying) setStatus('Buffering…'); });
+  audio.addEventListener('ratechange', setPositionState);
+  audio.addEventListener('seeked', setPositionState);
+  audio.addEventListener('error', () => { if (current) recover('error'); });
+  audio.addEventListener('stalled', () => { if (wantPlaying && audio.readyState < 3) recover('stalled'); });
+  audio.addEventListener('ended', () => {
+    state.done[current.id] = true; state.pos[current.id] = 0; save(); refreshList();
+    next(true);
+  });
+
+  let lastSave = 0;
+  audio.addEventListener('timeupdate', () => {
+    paint();
+    const now = Date.now();
+    if (now - lastSave > 2000) { lastSave = now; remember(); refreshList(); }
+  });
+
+  window.addEventListener('online', () => { if (wantPlaying && audio.paused) { retries = 0; recover('online'); } });
+  window.addEventListener('pagehide', remember);
+  document.addEventListener('visibilitychange', () => { remember(); if (!document.hidden) { paint(); refreshList(); } });
+
+  seek.addEventListener('input', () => { seeking = true; paint(); });
+  seek.addEventListener('change', () => {
+    if (isFinite(audio.duration)) audio.currentTime = (seek.value / 1000) * audio.duration;
+    seeking = false; paint(); remember();
+  });
+  $('play').addEventListener('click', toggle);
+  $('back').addEventListener('click', () => skip(-SKIP));
+  $('fwd').addEventListener('click', () => skip(SKIP));
+  $('next').addEventListener('click', () => next(false));
+  $('speed').addEventListener('click', () => {
+    const i = SPEEDS.indexOf(state.speed);
+    state.speed = SPEEDS[(i + 1) % SPEEDS.length]; save();
+    audio.playbackRate = state.speed; $('speed').textContent = state.speed + 'x';
+  });
+  $('speed').textContent = state.speed + 'x';
+
+  fetch('episodes.json', { cache: 'no-cache' })
+    .then(r => r.json())
+    .then(data => {
+      episodes = data.episodes || [];
+      renderList();
+      // Reopen the chapter that was playing last time, paused at the saved position.
+      const start = episodes.find(e => e.id === state.last);
+      if (start) {
+        select(start.id, false);
+        const p = state.pos[start.id] || 0;
+        setStatus(p > 5 ? 'Paused at ' + fmt(p) + '. Tap play to continue.' : '');
+      }
+    })
+    .catch(() => { list.innerHTML = '<p class="empty">Could not load the chapter list.</p>'; });
+
+  // ---- Voice notes -------------------------------------------------------------------------------
+  // A note is a short voice recording tied to a chapter and a position in it. Notes live in
+  // IndexedDB on this phone: { id, ep, epTitle, time, created, blob, mime, secs, context }.
+  // `context` is the transcript around that moment, when transcripts/<chapter id>.json exists.
+  const CONTEXT_BEFORE = 75, CONTEXT_AFTER = 10;
+  let db = null, rec = null, recStream = null, recChunks = [], recStart = 0, recTick = null, recAt = 0,
+      resumeAfterNote = false;
+  const transcripts = {};
+
+  function openDb() {
+    if (db) return Promise.resolve(db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('tais-notes', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('notes', { keyPath: 'id' });
+      r.onsuccess = () => { db = r.result; res(db); };
+      r.onerror = () => rej(r.error);
+    });
+  }
+  function store(mode) { return openDb().then(d => d.transaction('notes', mode).objectStore('notes')); }
+  function wrap(req) { return new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); }
+  const allNotes = () => store('readonly').then(s => wrap(s.getAll())).then(n => n.sort((a, b) => b.created - a.created));
+  const putNote = n => store('readwrite').then(s => wrap(s.put(n)));
+  const deleteNote = id => store('readwrite').then(s => wrap(s.delete(id)));
+
+  async function contextFor(ep, t) {
+    if (!(ep.id in transcripts)) {
+      try {
+        const r = await fetch(`transcripts/${ep.id}.json`, { cache: 'force-cache' });
+        transcripts[ep.id] = r.ok ? (await r.json()).segments || null : null;
+      } catch (e) { transcripts[ep.id] = null; }
+    }
+    const segs = transcripts[ep.id];
+    if (!segs) return '';
+    return segs.filter(s => s.end >= t - CONTEXT_BEFORE && s.start <= t + CONTEXT_AFTER)
+      .map(s => s.text.trim()).join(' ').trim();
+  }
+
+  async function refreshCount() {
+    try { const n = (await allNotes()).length; $('note-count').textContent = n ? ' · ' + n : ''; } catch (e) {}
+  }
+
+  async function startNote() {
+    if (!current || rec) return;
+    resumeAfterNote = !audio.paused;
+    recAt = audio.currentTime || state.pos[current.id] || 0;
+    wantPlaying = false; audio.pause(); updateButton();
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      setStatus('Microphone access is needed for voice notes.');
+      return;
+    }
+    recChunks = [];
+    rec = new MediaRecorder(recStream);
+    rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+    rec.start();
+    recStart = Date.now();
+    $('rec-where').textContent = `${current.title} at ${fmt(recAt)}`;
+    $('rec-time').textContent = '0:00';
+    recTick = setInterval(() => { $('rec-time').textContent = fmt((Date.now() - recStart) / 1000); }, 250);
+    $('recorder').hidden = false;
+  }
+
+  function stopRecorder() {
+    return new Promise(res => {
+      clearInterval(recTick);
+      const r = rec, done = () => {
+        if (recStream) recStream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(recChunks, { type: (r && r.mimeType) || 'audio/mp4' });
+        rec = null; recStream = null; recChunks = [];
+        res(blob);
+      };
+      if (!r || r.state === 'inactive') return done();
+      r.onstop = done; r.stop();
+    });
+  }
+
+  async function finishNote(keep) {
+    if (!rec) return;
+    const secs = (Date.now() - recStart) / 1000, ep = current, t = recAt;
+    const blob = await stopRecorder();
+    $('recorder').hidden = true;
+    if (keep && blob.size) {
+      const context = await contextFor(ep, t);
+      await putNote({ id: 'n' + Date.now(), ep: ep.id, epTitle: ep.title, time: t, created: Date.now(),
+        blob, mime: blob.type, secs, context });
+      setStatus('Note saved at ' + fmt(t));
+      refreshCount();
+    }
+    if (resumeAfterNote) toggle();
+  }
+
+  const noteAudio = $('note-audio');
+  let noteUrl = null;
+  function playNote(n) {
+    if (!audio.paused) { wantPlaying = false; audio.pause(); updateButton(); }
+    if (noteUrl) URL.revokeObjectURL(noteUrl);
+    noteUrl = URL.createObjectURL(n.blob);
+    noteAudio.src = noteUrl; noteAudio.play().catch(() => {});
+  }
+
+  function goTo(n) {
+    noteAudio.pause();
+    $('notes-sheet').hidden = true;
+    state.pos[n.ep] = Math.max(0, n.time - 10); delete state.done[n.ep]; save();
+    if (current && current.id === n.ep && isFinite(audio.duration)) { audio.currentTime = state.pos[n.ep]; paint(); }
+    else select(n.ep, false);
+    setStatus('Moved to just before your note. Tap play.');
+  }
+
+  async function showNotes() {
+    const body = $('notes-body'), notes = await allNotes();
+    body.innerHTML = notes.length ? '' :
+      '<p class="empty">No notes yet. While listening, tap Voice note and say what you are thinking.</p>';
+    for (const n of notes) {
+      const el = document.createElement('div');
+      el.className = 'note';
+      el.innerHTML = `<div class="where"></div><div class="when"></div><p class="ctx"></p>
+        <div class="acts"><button class="linkbtn play">Play note</button><button class="linkbtn go">Go to moment</button>
+        <button class="linkbtn del">Delete</button></div>`;
+      el.querySelector('.where').textContent = `${n.epTitle} · ${fmt(n.time)}`;
+      el.querySelector('.when').textContent =
+        `${new Date(n.created).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · ${fmt(n.secs)} recording`;
+      const ctx = el.querySelector('.ctx');
+      if (n.context) ctx.textContent = '… ' + n.context.slice(-260).replace(/^\S*\s/, ''); else ctx.remove();
+      el.querySelector('.play').addEventListener('click', () => playNote(n));
+      el.querySelector('.go').addEventListener('click', () => goTo(n));
+      el.querySelector('.del').addEventListener('click', async () => {
+        if (!confirm('Delete this note? This cannot be undone.')) return;
+        await deleteNote(n.id); showNotes(); refreshCount();
+      });
+      body.appendChild(el);
+    }
+    $('notes-export').disabled = !notes.length;
+    $('notes-sheet').hidden = false;
+  }
+
+  // Export: one Markdown file that lists every note with its context, plus the recordings.
+  // On iPhone this opens the share sheet (AirDrop to the Mac, or Save to Files).
+  const ext = mime => /webm/.test(mime) ? 'webm' : /ogg/.test(mime) ? 'ogg' : /wav/.test(mime) ? 'wav' : 'm4a';
+  function buildExport(notes) {
+    const ordered = [...notes].sort((a, b) => a.ep.localeCompare(b.ep) || a.time - b.time);
+    const stamp = new Date().toISOString().slice(0, 10);
+    const files = [];
+    let md = `# Listening notes: Technical AI Safety audio course\n\nExported ${stamp}. ${ordered.length} voice note(s).\n` +
+      `Each note has a recording (transcribe it to read what was said) and the transcript of the audio just before it.\n`;
+    ordered.forEach((n, i) => {
+      const name = `note-${String(i + 1).padStart(2, '0')}-${n.ep}-${fmt(n.time).replace(/:/g, 'm')}s.${ext(n.mime)}`;
+      files.push(new File([n.blob], name, { type: n.mime || 'audio/mp4' }));
+      md += `\n## Note ${i + 1}: ${n.epTitle} at ${fmt(n.time)}\n\n- Chapter id: ${n.ep}\n- Position: ${fmt(n.time)} (${Math.round(n.time)} s)\n` +
+        `- Recorded: ${new Date(n.created).toISOString()}\n- Recording: ${name} (${fmt(n.secs)})\n\n` +
+        (n.context ? `What was being said just before:\n\n${n.context}\n` : `No transcript was available for this chapter.\n`);
+    });
+    files.unshift(new File([md], `listening-notes-${stamp}.md`, { type: 'text/markdown' }));
+    return files;
+  }
+  async function exportNotes() {
+    const files = buildExport(await allNotes());
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try { await navigator.share({ files, title: 'Listening notes' }); } catch (e) {}
+      return;
+    }
+    for (const f of files) {            // Fallback where the share sheet cannot take files.
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      await new Promise(r => setTimeout(r, 150));
+    }
+  }
+
+  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const enableNote = () => { $('note').disabled = !(canRecord && current); };
+  audio.addEventListener('loadstart', enableNote);
+  $('note').addEventListener('click', startNote);
+  $('rec-save').addEventListener('click', () => finishNote(true));
+  $('rec-cancel').addEventListener('click', () => finishNote(false));
+  $('notes').addEventListener('click', showNotes);
+  $('notes-close').addEventListener('click', () => { noteAudio.pause(); $('notes-sheet').hidden = true; });
+  $('notes-export').addEventListener('click', exportNotes);
+  // Ask the browser not to evict saved notes when storage runs low.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  refreshCount();
+
+  // Test hook, used by the browser check only.
+  window.__player = { get state() { return state; }, audio, select, skip, toggle, allNotes, buildExport, contextFor };
+})();
+</script>
+</body>
+</html>

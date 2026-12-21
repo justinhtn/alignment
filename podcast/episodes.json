@@ -1,0 +1,10 @@
+{
+  "episodes": [
+    { "id": "unit-1", "label": "1", "title": "Unit 1: The technical challenge", "subtitle": "Why AI Models Learn to Deceive", "file": "audio/unit-1.m4a" },
+    { "id": "unit-2", "label": "2", "title": "Unit 2: Training safer models", "subtitle": "How 250 Poisoned Sentences Hijack AI", "file": "audio/unit-2.m4a" },
+    { "id": "unit-3", "label": "3", "title": "Unit 3: Detecting danger", "subtitle": "How AI Outsmarts Its Safety Tests", "file": "audio/unit-3.m4a" },
+    { "id": "unit-4", "label": "4", "title": "Unit 4: Understanding AI", "subtitle": "How Scientists Read AI Thoughts", "file": "audio/unit-4.m4a" },
+    { "id": "unit-5", "label": "5", "title": "Unit 5: Minimising harm", "subtitle": "Engineering Defenses Against Misaligned AI", "file": "audio/unit-5.m4a" },
+    { "id": "whole-course", "label": "All", "title": "Whole course in one episode", "subtitle": "How AI Models Cheat Safety Tests", "file": "audio/whole-course.m4a" }
+  ]
+}
