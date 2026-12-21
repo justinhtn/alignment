@@ -394,7 +394,7 @@ https://blog.bluedot.org/p/how-ai-could-enable-critical-infrastructure-collapse
   generator or disable a safety valve. So reconnaissance and weaponisation are the most resource-intensive stages.
 - AI could automate those stages: searching millions of lines of code for exploitable flaws, and writing
   personalised spearphishing at scale from scraped data.
-- A further worry: UK AISI research showed that as few as 250 poisoned documents can compromise a language model's
+- A further worry: research the article credits to UK AISI (the joint Anthropic, UK AISI and Alan Turing Institute study covered in unit 2.2) showed that as few as 250 poisoned documents can compromise a language model's
   training regardless of model size. As operators adopt AI tools, including for defence, poisoned models could give
   attackers a built-in backdoor.
 

@@ -21,7 +21,14 @@ Each folder covers one course page and has two files. `summary.md` is the quick 
 
 ## Unit 3: Detecting danger
 
-Notes in progress.
+- [3.1 Evaluations: AI can, but will it?](unit-3-1-evaluations/notes.md)
+- [3.2 How do AI companies test for safety?](unit-3-2-how-companies-test-for-safety/notes.md)
+- [3.3 Option 1: Anthropic](unit-3-3-anthropic/notes.md)
+- [3.4 Option 2: OpenAI](unit-3-4-openai/notes.md)
+- [3.5 Option 3: Google DeepMind](unit-3-5-google-deepmind/notes.md)
+- [3.6 Option 4: Meta](unit-3-6-meta/notes.md)
+
+The course asks you to pick one company; all four are covered here. The company documents are long, so these notes cover the sections the course points to and say which parts were read.
 
 ## Unit 4: Understanding AI
 
