@@ -2,7 +2,7 @@
 
 Notes on [BlueDot Impact's Technical AI Safety course](https://bluedot.org/courses/technical-ai-safety), captured 2026-12-21.
 
-Each folder covers one course page. `notes.md` holds the page's own argument, its exercises as prompts (not answered), and a digest of every core resource the page links to. The notes are paraphrased, not copies of the originals, and each resource has its link. Where a long resource was only partly read, the notes say which parts.
+Each folder covers one course page and has two files. `summary.md` is the quick version: what the page is about, the key ideas, the sources, and a few questions to think about. `notes.md` holds the page's own argument, its exercises as prompts (not answered), and a digest of every core resource the page links to. The notes are paraphrased, not copies of the originals, and each resource has its link. Where a long resource was only partly read, the notes say which parts.
 
 ## Unit 1: The technical challenge with AI
 
